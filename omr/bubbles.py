@@ -8,7 +8,7 @@ import numpy as np
 from . import layout as L
 from .rectify import normalize_illumination
 
-# Decision thresholds on the inner-disk measurements.
+# Decision thresholds on the inner-disk measurements (see README).
 INK_LEVEL = 0.5        # a pixel is "ink" if it is < 50% of local paper brightness
 FILLED_INK = 0.45      # >= 45% of the inner disk is ink  -> filled
 FAINT_INK = 0.15       # some ink but not enough          -> faint / partial
