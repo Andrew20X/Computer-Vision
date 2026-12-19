@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Generated data and outputs (re-create with generate_samples.py / grade.py)
+data/
+results/
+
+# Large media
+*.mp4
+*.mov
+*.avi
+*.zip
+
+# Real student photos must never be committed (personal data)
+real_sheets/
+
+# Secrets
+.env
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
