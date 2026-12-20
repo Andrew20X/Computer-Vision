@@ -47,7 +47,7 @@ out, such as a pavement or a distant queue.
 4. **Tracking:** a constant-velocity Kalman filter per vehicle, matched to the new blobs
    with the Hungarian method. A track survives 12 frames without a blob.
 5. **Classification:** every third frame the crop of each track goes through a MobileNetV3
-   pretrained on ImageNet and fine-tuned on 24,000 crops. The last eight votes are
+   pretrained on ImageNet and fine-tuned on 30,000 crops, 9,400 of them plain road. The last eight votes are
    averaged. A fifth class, *road*, catches headlight glare and shadows, and tracks
    with that label are not counted. The network runs in OpenCV, so PyTorch is only
    needed for training.
