@@ -1,159 +1,51 @@
-# Bubble-Sheet Exam Grader
+# Computer Vision Projects
 
-Grades multiple-choice bubble sheets from an ordinary **phone photo**: it finds
-the four corner markers, flattens the sheet with a homography, reads every
-bubble, decodes the student ID, scores it against an answer key and produces
-an item analysis of the whole exam. Marking quizzes by hand is slow and
-error-prone, and a grader that quietly gets answers wrong is worse than none.
-So this one **flags double marks, faint pencil and half-filled bubbles for a
-human to check** and never guesses on them.
+Projects from the CSE381 Computer Vision capstone catalog, MSA University. They go from
+classical image processing (homography, background subtraction, demosaicing) to
+fine-tuned networks. Each folder is a complete project with its own README, demo, tests
+and evaluation on data that was kept away from tuning and training.
 
-![demo](docs/demo.gif)
+| Project | Tier | What it does | Measured result |
+|---|---|---|---|
+| [bubble-sheet-grader](bubble-sheet-grader) | 1 | Grades bubble sheets from phone photos | 99.8% of questions read correctly (synthetic photos), doubtful marks go to a human |
+| [ring-road-lane-detector](ring-road-lane-detector) | 1 | Finds the driving lane in dashcam video, warns on drift | 87.6% of lane points within 20 px on 72 unseen clips |
+| [landmark-panorama-stitcher](landmark-panorama-stitcher) | 1 | Stitches unordered photos, homography and RANSAC written by hand | 0.07 px median alignment error, 60 of 60 sets ordered correctly |
+| [smart-parking-counter](smart-parking-counter) | 2 | Reports free parking bays from one camera | 95.3% of readings correct on 5 unseen cameras |
+| [build-your-own-isp](build-your-own-isp) | 2 | Web app that develops a phone RAW file step by step | 35.8 dB demosaicing, 5.5 dB above bilinear |
+| [leaf-disease-classifier](leaf-disease-classifier) | 3 | Names tomato leaf diseases, with a heat map | 97.9% on lab photos, 75% on field photos |
+| [arabic-handwriting-ocr](arabic-handwriting-ocr) | 3 | Reads handwritten Arabic letters and words | 97.8% of letters, 98.2% of composed words with a word list |
+| [junction-vehicle-counter](junction-vehicle-counter) | 3 | Counts and classifies vehicles at a junction | 87.6% count accuracy on 6 unseen cameras |
+| [chest-xray-screening](chest-xray-screening) | 3 | Flags chest X-rays with signs of pneumonia (study project) | ROC AUC 0.971 on 624 test images |
 
-## Result
+<table>
+<tr>
+<td width="50%"><img src="junction-vehicle-counter/docs/demo.gif" alt="Vehicle counter"></td>
+<td width="50%"><img src="ring-road-lane-detector/docs/demo.gif" alt="Lane detector"></td>
+</tr>
+<tr>
+<td><img src="leaf-disease-classifier/docs/demo.gif" alt="Leaf disease classifier"></td>
+<td><img src="arabic-handwriting-ocr/docs/demo.gif" alt="Arabic handwriting reader"></td>
+</tr>
+</table>
 
-**99.8% question-level accuracy and 0 silent mis-grades** on 4,440 held-out
-questions (150 synthetic phone photos, easy → hard). Sheet found in 98.7% of photos; review-flag
-precision/recall 97.4% / 100%.
-
-## How to run
+## How to run a project
 
 ```bash
 git clone https://github.com/Andrew20X/Computer-Vision.git
-cd Computer-Vision
+cd Computer-Vision/junction-vehicle-counter
 pip install -r requirements.txt
-python grade.py --key keys/quiz1_key.json --input samples --out results
 ```
 
-Look at `results/annotated/` (colour-coded sheets), `results/scores.csv`
-and `results/item_analysis.csv`.
+Then follow the README in the folder. The projects pin different package versions, so a
+virtual environment per project is the safe choice. Every project runs on its bundled
+samples without downloading a dataset. Tested with Python 3.12 on Windows 11.
 
-Other entry points:
+## Licence
 
-| Command | What it does |
-|---|---|
-| `python make_template.py` | Writes the printable sheet to `template/answer_sheet.pdf` (A4, 300 dpi) |
-| `python generate_samples.py --n 150 --out data/synthetic` | Makes synthetic phone photos of filled sheets, with ground truth |
-| `python evaluate.py --data data/synthetic` | Measures accuracy against that ground truth → `results/evaluation.md` |
-| `python make_demo.py` | Rebuilds `docs/demo.gif` and `docs/pipeline.png` |
-| `python grade.py ... --debug` | Also saves marker-detection and threshold images |
-
-To grade real sheets: print `template/answer_sheet.pdf`, photograph each
-filled sheet from above (all four black squares visible), put the photos in a
-folder and point `--input` at it. Write your key as JSON like
-`keys/quiz1_key.json`.
-
-## Pipeline
-
-![pipeline](docs/pipeline.png)
-
-1. **Find the corner markers:** grayscale → blur → divide by a morphological
-   background estimate, so shadows and lighting gradients cancel → threshold →
-   contours. A marker must be a solid convex 4-gon (`approxPolyDP`), which
-   rules out filled bubbles. I then keep only groups of four whose quad aspect
-   ratio and marker size match the template.
-2. **Rectify:** `getPerspectiveTransform` maps the four marker centres onto
-   their template positions, and `warpPerspective` turns the sheet into a
-   flat 1000×1414 image.
-3. **Check the warp:** adaptive threshold → circular contours of bubble size.
-   Each expected bubble position snaps to the nearest detected contour. If
-   fewer than 60% line up, the marker choice was wrong, so the next-best
-   candidate is tried. This rejects a background blob that looks like a marker.
-4. **Read each bubble:** inside 72% of the radius (so the printed ring is
-   ignored) I measure the *ink ratio* (pixels darker than 50% of the local
-   paper) and the *mean darkness*.
-5. **Decide each question**, with the stretch goal of never silently
-   mis-grading:
-
-   | Bubbles in the row | Result |
-   |---|---|
-   | exactly one filled, nothing faint | answer read (`OK`) |
-   | two or more filled | `MULTI`, scores 0 and is listed |
-   | any faint or partly filled mark | `REVIEW`, sent to a human |
-   | nothing | `BLANK` |
-
-   A cleanly erased answer is too light to count, so "erase and change" works.
-6. **Score and item analysis:** score per student, plus per-question
-   *facility* (share of students correct), *upper-lower discrimination*
-   (top 27% minus bottom 27%) and distractor counts. It flags items that are
-   too hard, too easy, poorly discriminating, or where a wrong option beats the
-   key. That last case usually means **the key itself is wrong**. The synthetic
-   class has a deliberately miskeyed Q17, and the analysis catches it.
-
-## Evaluation
-
-I have no class of filled sheets yet, so `omr/synth.py` makes realistic ones.
-It renders the real template, fills it like a simulated class (an
-item-response model with student ability and question difficulty) and plants
-every hard case on purpose: blanks, double marks, faint pencil, half-filled
-bubbles and erased-then-changed answers. It then "photographs" the page with
-random perspective, rotation up to 18°, uneven light, soft shadows, blur,
-sensor noise, JPEG compression and textured table backgrounds. Every pixel's
-ground truth is known, so the numbers below are exact.
-
-I tuned on a separate development set (seed 7) and measured once on a held-out
-set (seed 381):
-
-| Difficulty | Sheets | Sheet found | Question accuracy | Student ID exact | Sheets with exact score |
-|---|---|---|---|---|---|
-| easy | 50 | 100% | 100.0% | 100% | 100% |
-| medium | 50 | 100% | 100.0% | 100% | 100% |
-| hard | 50 | 96% | 99.4% | 100% | 91.7% |
-| **all** | **150** | **98.7%** | **99.8%** | **100%** | **97.3%** |
-
-| Mark type | Expected result | Count | Correct |
-|---|---|---|---|
-| normal single mark | letter | 3739 | 100.0% |
-| erased, then changed | new letter | 193 | 95.3% |
-| blank | BLANK | 173 | 100.0% |
-| double mark | MULTI | 124 | 100.0% |
-| faint pencil | REVIEW | 132 | 100.0% |
-| half-filled | REVIEW | 79 | 100.0% |
-
-Marker-centre localisation error: mean 0.2–0.4 px, worst 0.9 px.
-
-**Every miss is a safe miss.** The 9 wrong questions were erased answers whose
-leftover smudge was dark enough to send the question to `REVIEW`, so a human
-checks them and no wrong grade is recorded. The 2 sheets that were not found
-are reported as `FAILED` (re-take the photo) and are not graded at random.
-
-Full report, with the status confusion matrix: run `evaluate.py`; it writes `results/evaluation.md`.
-
-**Limits:** synthetic photos are cleaner than the worst real ones (no folded
-corners, motion blur or pens bleeding through), so the next step is a set of
-10–20 real sheets filled by volunteers. The sheet must be roughly upright
-(within ±45°), and all four markers must be visible.
-
-## Project structure
-
-```
-omr/
-  layout.py      sheet geometry: the single source of truth for every module
-  template.py    renders the printable sheet
-  rectify.py     marker detection + homography
-  bubbles.py     bubble contours, fill measurement, OK/BLANK/MULTI/REVIEW decision
-  analysis.py    scoring + item analysis
-  pipeline.py    photo -> result, with the warp-verification fallback
-  synth.py       synthetic phone-photo generator with ground truth
-  viz.py         annotated output
-grade.py  evaluate.py  generate_samples.py  make_template.py  make_demo.py
-keys/      answer keys (JSON)
-samples/   8 synthetic test photos (+ ground truth)
-template/  printable answer sheet
-```
-
-## What I learned
-
-The marker detector looked perfect until my first evaluation run: of twelve
-sheets, two were not found and one was graded as nonsense. A textured background blob had out-competed a real
-marker. Adding a geometric check plus "does the warped grid line up with the
-printed bubbles?" fixed it, and it taught me to verify a homography instead of
-trusting it. Writing the generator first also paid off: every bug I fixed
-(centred text touching a marker, noise breaking bubble rings, `RETR_EXTERNAL`
-hiding the ID bubbles inside their frame) showed up as a number in the
-evaluation, not as an anecdote.
+The code is under the [MIT licence](LICENSE). Some sample images, videos and trained
+weights come from public datasets with their own terms, which each project README lists
+under "Data credits".
 
 ## Built with
 
-Python · OpenCV · NumPy · Pillow — CSE381 Computer Vision, MSA University
-(Capstone catalog project #5: Automated Bubble-Sheet Exam Grader)
+Python · OpenCV · NumPy · SciPy · PyTorch · scikit-learn · Gradio — CSE381 Computer Vision, MSA University

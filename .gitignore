@@ -4,19 +4,18 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+.pytest_cache/
 
-# Generated data and outputs (re-create with generate_samples.py / grade.py)
+# Datasets and generated outputs (re-create with get_data.py and main.py)
 data/
 results/
 
-# Large media
+# Large media 
 *.mp4
+!*/samples/*.mp4
 *.mov
 *.avi
 *.zip
-
-# Real student photos must never be committed (personal data)
-real_sheets/
 
 # Secrets
 .env
@@ -27,3 +26,6 @@ real_sheets/
 Thumbs.db
 .vscode/
 .idea/
+
+# Real student photos must never be committed (personal data)
+real_sheets/
