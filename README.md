@@ -1,6 +1,6 @@
 # Computer Vision Projects
 
-Projects from the CSE381 Computer Vision capstone catalog, MSA University. They go from
+Ten projects from the CSE381 Computer Vision capstone catalog, MSA University. They go from
 classical image processing (homography, background subtraction, demosaicing) to
 fine-tuned networks. Each folder is a complete project with its own README, demo, tests
 and evaluation on data that was kept away from tuning and training.
@@ -15,6 +15,7 @@ and evaluation on data that was kept away from tuning and training.
 | [leaf-disease-classifier](leaf-disease-classifier) | 3 | Names tomato leaf diseases, with a heat map | 97.9% on lab photos, 75% on field photos |
 | [arabic-handwriting-ocr](arabic-handwriting-ocr) | 3 | Reads handwritten Arabic letters and words | 97.8% of letters, 98.2% of composed words with a word list |
 | [junction-vehicle-counter](junction-vehicle-counter) | 3 | Counts and classifies vehicles at a junction | 87.6% count accuracy on 6 unseen cameras |
+| [crowd-density-estimator](crowd-density-estimator) | 3 | Counts a crowd, maps its density and warns when it fills up fast | Off by 9.5 of 124 people on street photos, 60.3 of 433 in dense crowds |
 | [chest-xray-screening](chest-xray-screening) | 3 | Flags chest X-rays with signs of pneumonia (study project) | ROC AUC 0.971 on 624 test images |
 
 <table>
@@ -25,6 +26,10 @@ and evaluation on data that was kept away from tuning and training.
 <tr>
 <td><img src="leaf-disease-classifier/docs/demo.gif" alt="Leaf disease classifier"></td>
 <td><img src="arabic-handwriting-ocr/docs/demo.gif" alt="Arabic handwriting reader"></td>
+</tr>
+<tr>
+<td><img src="crowd-density-estimator/docs/demo.gif" alt="Crowd density estimator"></td>
+<td><img src="chest-xray-screening/docs/demo.gif" alt="Chest X-ray screening"></td>
 </tr>
 </table>
 
